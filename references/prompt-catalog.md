@@ -10,6 +10,7 @@ This catalog contains atomic tasks only. Apply one entry at a time. The user def
 - For garment replacement and recolor, identify the product silhouette with a concise fit term when visible, such as `regular`, `fitted`, `boxy`, `oversized`, `baggy`, or `jorts`.
 - For front and three-quarter model images, normally use the product front image. For a back-view model image, use the product back image. Override this only when visual inspection proves another reference is the accurate product side.
 - Do not include workflow commentary or execution constraints in the text sent to the image model.
+- A requested apparel `半身图` is product-relative: upper-body products require an upper-body view; pants, skirts, shorts, and other lower-body products require a lower-body view. Do not use the ambiguous phrase `half-body` by itself.
 
 ## Add Three Quarter Side View
 
@@ -80,11 +81,12 @@ This is the updated back-view prompt supplied in `Temp.docx`.
 
 ### Processor Back View Compatibility
 
-Use these only when retaining the processor's three-reference contract:
+Use exactly these references:
 
-- Figure 1: product-accurate front model image.
-- Figure 2: product front flat lay.
-- Figure 3: product back flat lay.
+- Figure 1: verified product-accurate front model image.
+- Figure 2: product back flat lay.
+
+Do not include the product front flat lay in a back-view generation step.
 
 **Task ID:** `missing-back-view-gpt-simple`
 
@@ -158,6 +160,127 @@ Replace the {garment} worn by the person in Figure 1 with the {garment} from Fig
 ```
 
 **Output role:** Model image wearing the product from Figure 2.
+
+### Pants Try On Without Original Waist Accessories
+
+**Task ID:** `product-wear-pants-remove-waist-accessories`
+
+**Use when:** Figure 1 has a belt, waist chain, exposed underwear waistband, sash, or another waist accessory that is not part of the pants in Figure 2.
+
+**References:**
+
+- Figure 1: model image.
+- Figure 2: pants product image for the visible side.
+
+**Prompt template:**
+
+```text
+Replace the pants worn by the model in Figure 1 with the {fit term} pants from Figure 2. Remove the belt and all original waist accessories from Figure 1; do not retain any belt, waist chain, sash, or exposed underwear waistband over or under the pants from Figure 2. Keep the model's pose and remaining clothing unchanged.
+```
+
+Name only the waist accessories that are actually visible.
+
+### Full-Length Pants With Boots Or High-Top Shoes
+
+**Task ID:** `product-wear-full-length-pants-footwear-clearance`
+
+**Use when:** The target product is full-length pants and Figure 1 wears boots or high-top shoes.
+
+**References:**
+
+- Figure 1: model image with the footwear to preserve.
+- Figure 2: full-length pants product image for the visible side.
+
+**Prompt template:**
+
+```text
+Replace the pants worn by the model in Figure 1 with the full-length {fit term} pants from Figure 2. Keep the original shoes unchanged. Let the pant legs fall naturally outside the shoes; do not tuck the pant legs into the shoe shafts or stack the hems on top of the shafts.
+```
+
+**Output role:** Model wearing the full-length pants with the original footwear preserved and unobstructed pant-leg drape.
+
+## Product-Specific Half-Body Composition
+
+### Upper-Body Product View
+
+**Task ID:** `upper-body-product-view`
+
+**References:**
+
+- Figure 1: accurate full-body model image.
+- Figure 2: product front or back image matching the requested view when generation rather than cropping is necessary.
+
+```text
+Generate an upper-body e-commerce view of the same model. Keep the product design, fit, pose, background, and lighting unchanged and consistent with Figure 2.
+```
+
+### Lower-Body Front Product View
+
+**Task ID:** `lower-body-front-product-view`
+
+**References:**
+
+- Figure 1: accurate full-body front model image.
+- Figure 2: product front image.
+
+```text
+Generate a lower-body front view of Figure 1. Keep the pants exactly consistent with Figure 2, including the full length, waistband, pockets, seams, graphics, and trims. Keep the shoes unchanged. Do not shorten the pants or convert them into shorts.
+```
+
+Remove the final sentence when the target product is visibly shorts.
+
+### Lower-Body Back Product View
+
+**Task ID:** `lower-body-back-product-view`
+
+**References:**
+
+- Figure 1: accurate full-body back model image.
+- Figure 2: product back image.
+
+```text
+Generate a lower-body back view of Figure 1. Use Figure 2 as the authoritative reference for the back waistband, pockets, seams, graphics, hardware, and trims. Keep the full pants length and shoes unchanged. Do not add any front-only details to the back.
+```
+
+For composition-only work, prefer a deterministic crop/reframe of Figure 1 instead of generation when the required product area is already fully visible.
+
+## Back View With Explicit Back Mapping
+
+**Task ID:** `missing-back-view-explicit-mapping`
+
+**Use when:** A back model view must be generated from a verified product-accurate front model and the product back image.
+
+**References:**
+
+- Figure 1: product-accurate front model image.
+- Figure 2: product back image.
+
+**Prompt template:**
+
+```text
+Figure 1 is the verified product-accurate model reference and Figure 2 is the product back reference. Generate the model's back view. Use Figure 2 as the authoritative reference for all back details, including pockets, seams, graphics, labels, hardware, and trims. Keep the product fit and length unchanged.
+```
+
+Add only the visible distinguishing details needed for the specific product, such as `The back has two welt pockets and no decorative button rows.`
+
+## Preserve Fine Or Asymmetric Product Details
+
+**Task ID:** `preserve-fine-asymmetric-details`
+
+**Use when:** The product has fine stripes, rhinestones, appliques, drawstrings, asymmetric hems, or another detail pattern prone to distortion.
+
+**References:**
+
+- Figure 1: accurate model view for the requested direction.
+- Figure 2: matching product image.
+
+**Prompt template:**
+
+```text
+Keep the garment in Figure 1 consistent with Figure 2, preserving the exact stripe direction and spacing, decorative placement, drawstring position, asymmetric hem shape, seams, and silhouette. Do not add, remove, mirror, or relocate product details.
+```
+
+Mention only the detail types actually visible in the references.
 
 ## Change Product Color
 
