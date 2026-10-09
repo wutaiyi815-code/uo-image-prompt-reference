@@ -9,8 +9,8 @@
 | 名称 | `uo-image-prompt-reference` |
 | 类型 | 显式调用的 Codex 参考 Skill |
 | 创建时间 | 2026-09-10（源目录时间） |
-| 公开发布整理 | 2026-09-14 |
-| 版本 | `2026.09.14` |
+| 公开发布整理 | 2026-10-09 |
+| 版本 | `2026.10.09` |
 | 入口 | [SKILL.md](SKILL.md) |
 | 提示词目录 | [references/prompt-catalog.md](references/prompt-catalog.md) |
 | 状态 | 可用，默认禁止隐式调用 |
@@ -38,14 +38,21 @@
 | `missing-side-view` | Figure 1：正面或接近正面的模特图 |
 | `missing-front-view` | Figure 1：其他角度但产品已经准确的模特图 |
 | `missing-back-view` | Figure 1：正面或接近正面的产品准确模特图；Figure 2：商品背面图 |
-| `missing-back-view-gpt-simple` / `missing-back-view-gemini-simple` | Figure 1：产品准确的正面模特图；Figure 2：正面平铺图；Figure 3：背面平铺图 |
+| `missing-back-view-gpt-simple` / `missing-back-view-gemini-simple` | Figure 1：经确认产品准确的正面模特图；Figure 2：背面平铺图；不得加入正面平铺图 |
 | `adding-pose` / `adding-pose-arms-down` | Figure 1：需要更改动作的模特图 |
 | `product-wear` | Figure 1：模特图；Figure 2：与模特可见服装面对应的正确商品图 |
+| `product-wear-pants-remove-waist-accessories` | Figure 1：含非商品腰带、腰链、外露腰头或饰带的模特图；Figure 2：对应可见面的裤装商品图 |
+| `product-wear-full-length-pants-footwear-clearance` | Figure 1：穿靴子或高帮鞋的模特图；Figure 2：对应可见面的长裤商品图 |
+| `upper-body-product-view` | Figure 1：准确全身模特图；Figure 2：需要生成而非裁切时，对应视角的商品图 |
+| `lower-body-front-product-view` | Figure 1：准确全身正面模特图；Figure 2：商品正面图 |
+| `lower-body-back-product-view` | Figure 1：准确全身背面模特图；Figure 2：商品背面图 |
+| `missing-back-view-explicit-mapping` | Figure 1：产品准确的正面模特图；Figure 2：商品背面图 |
+| `preserve-fine-asymmetric-details` | Figure 1：目标视角的准确模特图；Figure 2：同视角商品图 |
 | `change-color` | Figure 1：待换色模特图；Figure 2：同款、正确颜色且可见面匹配的商品图 |
 | `same-person` | Figure 1：需要保留动作和构图的目标图；Figure 2：身份参考模特图 |
 | `remove-arm-tattoo` | Figure 1：包含手臂纹身的模特图 |
 
-`missing-back-view` 的两图合同与 processor compatibility 的三图合同不能混用；必须先根据调用方工作流选择对应 Task ID。完整提示词和输出角色见 [references/prompt-catalog.md](references/prompt-catalog.md)。
+所有背面生成合同现在都只使用“准确模特图 + 背面商品图”两张参考；不得额外传入正面平铺图。完整提示词、适用条件和输出角色见 [references/prompt-catalog.md](references/prompt-catalog.md)。
 
 ## 环境与依赖
 
