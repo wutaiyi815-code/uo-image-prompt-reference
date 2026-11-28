@@ -4,6 +4,8 @@ This catalog contains atomic tasks only. Apply one entry at a time. The user def
 
 ## Shared Prompt Rules
 
+Use the visually identified specific product name in generation prompts, such as `zip hoodie`, `denim shorts`, `jeans`, `denim jacket` or `knit top`. Do not use `garment`/`garments`, `upper garment`, `lower garment`, or an unresolved alternative such as `pants or shorts` as the target name. Do not replace these with equally vague target labels such as `item`, `product` or `clothing`. Record the verified name in `product_name`; the broad `garment_type` field remains for routing only. Name each component of a set. If the name is unknown, re-inspect the references and complete classification before generation; do not guess or use a generic fallback. Fill all product-name placeholders before submission. General preservation wording such as "all other clothing unchanged" may still refer to untargeted styling.
+
 - Inspect the image content before writing the prompt.
 - State only the requested visual change and the details that must remain unchanged.
 - Use visible evidence for model identity, garment type, color, material, accessories, pose, composition, and background.
@@ -16,7 +18,7 @@ This catalog contains atomic tasks only. Apply one entry at a time. The user def
 
 **Task ID:** `missing-side-view`
 
-**Use when:** A front-facing or near-front model image exists and the requested result is a full-body three-quarter side view.
+**Use when:** A front-facing or near-front model image exists and a side view is requested. Always use a three-quarter side view and retain the requested full-body, upper-body or lower-body scope.
 
 **References:**
 
@@ -25,10 +27,10 @@ This catalog contains atomic tasks only. Apply one entry at a time. The user def
 **Prompt template:**
 
 ```text
-保持原图模特的身份、面部特征、发型、身材比例、服装款式、服装颜色、材质细节、鞋子、背景和棚拍光线不变。仅调整模特的身体朝向和站姿：让模特的身体转为接近正侧面的 3/4 侧视角，身体朝向画面右侧，相对于镜头侧转约 70–80 度。镜头主要看到身体正面，同时保留少量身体侧面，不要变成完全 90 度的纯正面。肩部和胯部朝向一致，模特保持自然放松的动作。保持全身完整入镜，平视机位，弱透视、自然棚拍比例。除视角和姿态外，不要修改任何人物或服装细节。
+保持原图模特的身份、发型、身材比例、服装、背景、光线和原有景别不变。将身体转为自然的3/4侧视，相对正对镜头侧转约45–60度，让镜头同时看到身体正面与一侧，肩部和胯部朝向协调。不要变成完全90度的纯侧面。动作自然，不遮挡产品关键细节。
 ```
 
-**Output role:** Full-body three-quarter side-view model image.
+**Output role:** Three-quarter side-view model image within the requested product-relative scope.
 
 **Processor compatibility template:**
 
@@ -148,7 +150,7 @@ Adapt every visible attribute and pose instruction to the actual image. Do not c
 **Prompt template:**
 
 ```text
-Replace the {source garment and color} worn by the {person} in Figure 1 with the {target garment and color} from Figure 2, maintaining the {fit term} fit and silhouette shown in Figure 2, while keeping the model's pose, posture, other clothing, and overall composition from Figure 1 unchanged.
+Replace the {identified source product and color} worn by the {person} in Figure 1 with the {identified target product and color} from Figure 2, maintaining the {fit term} fit and silhouette shown in Figure 2, while keeping the model's pose, posture, other clothing, and overall composition from Figure 1 unchanged.
 ```
 
 Visually determine the garment noun and fit term. Mention specific structure only when it helps preserve the product, such as length, waistband, sleeve shape, hem, or leg width.
@@ -156,7 +158,7 @@ Visually determine the garment noun and fit term. Mention specific structure onl
 **Processor compatibility template:**
 
 ```text
-Replace the {garment} worn by the person in Figure 1 with the {garment} from Figure 2, preserving the Figure 2 {fit notes} fit, keeping the person's pose and all other clothing from Figure 1 unchanged.
+Replace the {product_name} worn by the person in Figure 1 with the {product_name} from Figure 2, preserving the Figure 2 {fit_notes} fit, keeping the person's pose and all other clothing from Figure 1 unchanged.
 ```
 
 **Output role:** Model image wearing the product from Figure 2.
@@ -201,48 +203,41 @@ Replace the pants worn by the model in Figure 1 with the full-length {fit term} 
 
 ## Product-Specific Half-Body Composition
 
+For missing half-body images, crop the model base before trying on the product. Select the crop from visible anatomy and garment boundaries, keeping the complete target garment and useful margin; do not use a universal fixed percentage. Upper-body products use upper_body; pants, shorts and skirts use lower_body.
+
+If the same model also needs a full-body image, make a slight natural pose change on the cropped base before try-on. Keep identity consistent and document the pose change. A final crop of a completed full-body try-on does not satisfy this workflow. Pure crop-only spreadsheet requests remain non-generation edits.
+
 ### Upper-Body Product View
 
 **Task ID:** `upper-body-product-view`
 
-**References:**
-
-- Figure 1: accurate full-body model image.
-- Figure 2: product front or back image matching the requested view when generation rather than cropping is necessary.
+**References:** Figure 1: verified cropped upper-body model base, with the selected pose. Figure 2: matching product reference.
 
 ```text
-Generate an upper-body e-commerce view of the same model. Keep the product design, fit, pose, background, and lighting unchanged and consistent with Figure 2.
+Put the {upper_product_name} from Figure 2 on the cropped model in Figure 1. Preserve the product silhouette, fit, shoulder construction, cuffs and hem. Keep the model identity, selected pose and upper-body framing unchanged.
 ```
 
 ### Lower-Body Front Product View
 
 **Task ID:** `lower-body-front-product-view`
 
-**References:**
-
-- Figure 1: accurate full-body front model image.
-- Figure 2: product front image.
+**References:** Figure 1: verified cropped lower-body front model base. Figure 2: front product reference, or a user-designated accurate worn product reference.
 
 ```text
-Generate a lower-body front view of Figure 1. Keep the pants exactly consistent with Figure 2, including the full length, waistband, pockets, seams, graphics, and trims. Keep the shoes unchanged. Do not shorten the pants or convert them into shorts.
+Put the pants from Figure 2 on the cropped lower-body model in Figure 1. Preserve the product length, waistband, pocket placement, seams, graphics, trims and realistic fabric drape. Keep the model proportions, selected pose and footwear unchanged.
 ```
 
-Remove the final sentence when the target product is visibly shorts.
+Adapt pants to shorts or skirts when shown; never convert full-length pants into shorts.
 
 ### Lower-Body Back Product View
 
 **Task ID:** `lower-body-back-product-view`
 
-**References:**
-
-- Figure 1: accurate full-body back model image.
-- Figure 2: product back image.
+**References:** Figure 1: verified accurate half-body front from crop-first try-on. Figure 2: back product reference.
 
 ```text
-Generate a lower-body back view of Figure 1. Use Figure 2 as the authoritative reference for the back waistband, pockets, seams, graphics, hardware, and trims. Keep the full pants length and shoes unchanged. Do not add any front-only details to the back.
+Generate the back view of the same model within the existing lower-body framing. Use Figure 2 for the back waistband, pockets, seams, labels, hardware and trims. Preserve the product fit, length and natural drape; do not copy front-only graphics to the back.
 ```
-
-For composition-only work, prefer a deterministic crop/reframe of Figure 1 instead of generation when the required product area is already fully visible.
 
 ## Back View With Explicit Back Mapping
 
@@ -277,7 +272,7 @@ Add only the visible distinguishing details needed for the specific product, suc
 **Prompt template:**
 
 ```text
-Keep the garment in Figure 1 consistent with Figure 2, preserving the exact stripe direction and spacing, decorative placement, drawstring position, asymmetric hem shape, seams, and silhouette. Do not add, remove, mirror, or relocate product details.
+Keep the {product_name} in Figure 1 consistent with Figure 2, preserving the exact stripe direction and spacing, decorative placement, drawstring position, asymmetric hem shape, seams, and silhouette. Do not add, remove, mirror, or relocate product details.
 ```
 
 Mention only the detail types actually visible in the references.
@@ -296,7 +291,7 @@ Mention only the detail types actually visible in the references.
 **Prompt template:**
 
 ```text
-图1模特穿的{产品}与图2的款式一致，但是颜色不同。请将图1的{产品}配色改为与图2一致。
+图1模特穿的{具体产品名称}与图2的款式一致，但是颜色不同。请将图1的{具体产品名称}配色改为与图2一致。
 ```
 
 When the product has multiple colors, stripes, panels, cords, trims, or contrasting details, name only the color relationships needed to reproduce Figure 2 accurately. Do not turn a color-only task into garment replacement unless visual inspection shows that the products are not actually the same style.
@@ -304,7 +299,7 @@ When the product has multiple colors, stripes, panels, cords, trims, or contrast
 **Processor compatibility template:**
 
 ```text
-Change the color of the {garment} worn by the person in Figure 1 to match the {garment} in Figure 2, preserving the Figure 2 {fit notes} fit, while keeping the silhouette, pattern placement, trims, and decorative details consistent with Figure 2.
+Change the color of the {product_name} worn by the person in Figure 1 to match the {product_name} in Figure 2, preserving the Figure 2 {fit_notes} fit, while keeping the silhouette, pattern placement, trims, and decorative details consistent with Figure 2.
 ```
 
 **Output role:** Model image with product colors matching Figure 2.

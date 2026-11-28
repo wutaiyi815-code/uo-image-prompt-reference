@@ -1,4 +1,26 @@
-# UO Image Prompt Reference
+# uo-image-prompt-reference
+
+版本 **2026.11.28** · 发布日期 2026-11-28 · 入口 [SKILL.md](SKILL.md)
+
+## 用途
+
+为单步服装图像编辑选择提示词和 Figure 图序。适合仅核对补背面、上身、换色等任务用什么图、怎么写提示词。
+
+## 在 Codex 中调用
+
+将仓库中的 Skill 文件夹放入 Codex 的 skills 目录，确认入口为 `SKILL.md`。在新对话中复制下面的指令并替换占位内容。
+
+```text
+使用 $uo-image-prompt-reference。针对「补背面／上身等单步任务」，根据我给的模特图和产品图，输出适用条目、Figure 顺序和提示词。
+```
+
+## 输入与交付
+
+明确点名这个 Skill，并提供具体单步目标及相关原图。多操作先拆分为独立步骤。
+
+在 Codex 中读取 `references/prompt-catalog.md`。输出提示词和参考图角色说明。
+
+## 详细说明
 
 显式调用的服装模特单步生图提示词与参考图顺序目录。它用于帮助 Codex 选择一个原子任务模板，再根据实际图像改写。
 
@@ -10,7 +32,7 @@
 | 类型 | 显式调用的 Codex 参考 Skill |
 | 创建时间 | 2026-09-10（源目录时间） |
 | 公开发布整理 | 2026-10-09 |
-| 版本 | `2026.10.09` |
+| 版本 | `2026.11.28` |
 | 入口 | [SKILL.md](SKILL.md) |
 | 提示词目录 | [references/prompt-catalog.md](references/prompt-catalog.md) |
 | 状态 | 可用，默认禁止隐式调用 |
